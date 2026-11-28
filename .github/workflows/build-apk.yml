@@ -60,10 +60,28 @@ jobs:
             yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
+      - name: Check Firebase configuration
+        id: check_firebase
+        run: |
+          if [ ! -f "app/google-services.json" ]; then
+            echo "STATUS=missing" >> "$GITHUB_OUTPUT"
+            echo "::warning::app/google-services.json is missing. Add app/google-services.json for Firebase Auth and Firestore to work at runtime."
+          elif ! python3 -m json.tool app/google-services.json > /dev/null 2> "${RUNNER_TEMP}/json-err.txt"; then
+            echo "STATUS=invalid" >> "$GITHUB_OUTPUT"
+            echo "::error::app/google-services.json contains invalid JSON syntax:"
+            cat "${RUNNER_TEMP}/json-err.txt"
+            exit 1
+          else
+            echo "STATUS=ok" >> "$GITHUB_OUTPUT"
+            echo "Verified app/google-services.json is valid JSON."
+          fi
+
       - name: Create temporary debug keystore
         run: |
           if [ -e "./debug.keystore" ]; then
             echo "Temporary debug keystore already exists at ./debug.keystore."
+          elif [ -f "./debug.keystore.base64" ]; then
+            base64 -d ./debug.keystore.base64 > ./debug.keystore
           else
             KEYTOOL_BIN="${JAVA_HOME}/bin/keytool"
             if [ ! -x "$KEYTOOL_BIN" ]; then
@@ -91,7 +109,9 @@ jobs:
 
       - name: Build debug APK
         id: build_apk
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --stacktrace --no-daemon 2>&1 | tee "${RUNNER_TEMP}/gradle-build.log"
 
       - name: Verify debug APK
         id: verify_apk
@@ -107,12 +127,8 @@ jobs:
             fi
             exit 1
           fi
-          if [ ! -f "$APK_PATH" ]; then
-            echo "ERROR: $APK_PATH exists but is not a regular file."
-            exit 1
-          fi
-          if [ ! -s "$APK_PATH" ]; then
-            echo "ERROR: $APK_PATH is empty."
+          if [ ! -f "$APK_PATH" ] || [ ! -s "$APK_PATH" ]; then
+            echo "ERROR: $APK_PATH is not a non-empty regular file."
             exit 1
           fi
           case "$APK_PATH" in
@@ -149,13 +165,6 @@ jobs:
             echo "ERROR: Failed to prepare release asset at $ASSET_PATH"
             exit 1
           fi
-          case "$ASSET_PATH" in
-            *.apk) ;;
-            *)
-              echo "ERROR: Prepared release asset does not end in .apk: $ASSET_PATH"
-              exit 1
-              ;;
-          esac
           echo "asset_path=${ASSET_PATH}" >> "$GITHUB_OUTPUT"
           echo "asset_name=${ASSET_NAME}" >> "$GITHUB_OUTPUT"
           echo "Prepared APK release asset: ${ASSET_NAME}"
@@ -177,13 +186,6 @@ jobs:
             echo "ERROR: Prepared release asset is missing or empty."
             exit 1
           fi
-          case "$ASSET_PATH" in
-            *.apk) ;;
-            *)
-              echo "ERROR: Release asset is not an .apk file."
-              exit 1
-              ;;
-          esac
           RELEASE_TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           RELEASE_TITLE="Debug APK Build #${GITHUB_RUN_NUMBER}"
           RELEASE_NOTES=$(cat <<EOF
@@ -207,6 +209,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          FIREBASE_STATUS: ${{ steps.check_firebase.outputs.STATUS }}
           BUILD_OUTCOME: ${{ steps.build_apk.outcome }}
           VERIFY_OUTCOME: ${{ steps.verify_apk.outcome }}
           ARTIFACT_OUTCOME: ${{ steps.upload_artifact.outcome }}
@@ -230,13 +233,16 @@ jobs:
               echo "- **Release Tag:** \`${RELEASE_TAG}\`"
               echo "- **Direct GitHub Release URL:** ${RELEASE_URL}"
               echo "- **APK Asset Filename:** \`${ASSET_NAME}\`"
+              if [ "$FIREBASE_STATUS" = "missing" ]; then
+                echo ""
+                echo "> **Note:** \`app/google-services.json\` was not present during this build. Add \`app/google-services.json\` for Firebase Auth/Firestore to initialize on device."
+              fi
               echo ""
               echo "You can download \`${ASSET_NAME}\` directly from the **Assets** section on the GitHub Release page above."
               echo "The standard GitHub Actions artifact (\`app-debug-apk\`) is also available as a backup on this workflow run."
             } >> "$GITHUB_STEP_SUMMARY"
           elif [ "$BUILD_OUTCOME" = "success" ] && [ "$VERIFY_OUTCOME" = "success" ] && [ "$ARTIFACT_OUTCOME" = "success" ]; then
             echo "::warning::GitHub Release publishing did not succeed (outcome: ${RELEASE_OUTCOME}), but the debug APK build and artifact upload succeeded."
-            echo "Backup Actions artifact available: app-debug-apk"
             {
               echo "## Debug APK Build Succeeded (Release Publishing Warning)"
               echo ""
@@ -250,6 +256,18 @@ jobs:
             {
               echo "## Debug APK Build Failed"
               echo ""
-              echo "The APK build or verification step did not succeed. Review the workflow logs above for details."
+              if [ "$FIREBASE_STATUS" = "invalid" ]; then
+                echo "### Invalid \`app/google-services.json\`"
+                echo '```'
+                cat "${RUNNER_TEMP}/json-err.txt" 2>/dev/null || true
+                echo '```'
+              elif [ -f "${RUNNER_TEMP}/gradle-build.log" ]; then
+                echo "### Gradle Failure Details"
+                echo '```'
+                grep -nE "^(e: |> Task .* FAILED|\* What went wrong:|Caused by:|FAILURE:)" "${RUNNER_TEMP}/gradle-build.log" | tail -n 30 || tail -n 40 "${RUNNER_TEMP}/gradle-build.log"
+                echo '```'
+              else
+                echo "Build failed before Gradle ran. Check the failed step logs above."
+              fi
             } >> "$GITHUB_STEP_SUMMARY"
           fi
