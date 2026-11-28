@@ -1,0 +1,6 @@
+{
+  "name": "আমার দোকান",
+  "description": "Amar Dokan (আমার দোকান) - Local grocery and vegetable delivery store with customer shopping, order tracking, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

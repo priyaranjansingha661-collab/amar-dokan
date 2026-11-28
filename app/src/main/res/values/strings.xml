@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">আমার দোকান</string>
+    <string name="app_name_en">Amar Dokan</string>
+    <string name="app_tagline">তাজা সবজি ও নিত্যপণ্য আপনার দোরগোড়ায়</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_cart">কার্ট</string>
+    <string name="nav_orders">অর্ডার</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="nav_admin">অ্যাডমিন</string>
+    <string name="sign_in_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="sign_out">সাইন আউট</string>
+    <string name="search_products_hint">সবজি ও নিত্যপণ্য খুঁজুন...</string>
+    <string name="receipt_title">আমার দোকান — অর্ডার রসিদ</string>
+    <string name="receipt_footer">আমার দোকান-এ কেনাকাটার জন্য ধন্যবাদ!</string>
+</resources>

@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "StoreProfile": {
+      "title": "StoreProfile",
+      "description": "Official store profile and delivery settings for Amar Dokan.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "description": "Primary Bengali store name (আমার দোকান)" },
+        "shopNameEn": { "type": "string", "description": "English store name (Amar Dokan)" },
+        "tagline": { "type": "string", "description": "Store tagline" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "email": { "type": "string", "description": "Contact email address" },
+        "address": { "type": "string", "description": "Store street address" },
+        "openingHours": { "type": "string", "description": "Operating hours" },
+        "deliveryFee": { "type": "integer", "description": "Standard delivery fee in BDT" },
+        "freeDeliveryThreshold": { "type": "integer", "description": "Minimum subtotal for free delivery" },
+        "estimatedDeliveryMins": { "type": "integer", "description": "Estimated delivery time in minutes" },
+        "storeOpen": { "type": "boolean", "description": "Whether store is accepting orders" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "shopName", "shopNameEn", "tagline", "phone", "email", "address",
+        "openingHours", "deliveryFee", "freeDeliveryThreshold", "estimatedDeliveryMins",
+        "storeOpen", "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Grocery or fresh vegetable product in Amar Dokan catalog.",
+      "type": "object",
+      "properties": {
+        "nameBn": { "type": "string", "description": "Bengali product name" },
+        "nameEn": { "type": "string", "description": "English product name" },
+        "category": { "type": "string", "enum": ["VEGETABLES", "GROCERY", "FRUITS_DAIRY", "SPICES_OIL", "PROTEIN"] },
+        "unit": { "type": "string", "description": "Unit label (e.g. ১ কেজি)" },
+        "price": { "type": "number", "description": "Selling price in BDT" },
+        "originalPrice": { "type": "number", "description": "Original MRP in BDT" },
+        "stock": { "type": "integer", "description": "Current inventory stock count" },
+        "lowStockThreshold": { "type": "integer", "description": "Threshold for low stock warning" },
+        "description": { "type": "string", "description": "Product description in Bengali" },
+        "imageKey": { "type": "string", "description": "Visual key for icon/photo mapping" },
+        "featured": { "type": "boolean", "description": "Shown in featured section" },
+        "available": { "type": "boolean", "description": "Active in store catalog" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "nameBn", "nameEn", "category", "unit", "price", "originalPrice",
+        "stock", "lowStockThreshold", "description", "imageKey", "featured",
+        "available", "createdAt", "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon managed by store admin.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Uppercase promo code" },
+        "titleBn": { "type": "string", "description": "Bengali description" },
+        "discountType": { "type": "string", "enum": ["PERCENT", "FLAT"] },
+        "discountValue": { "type": "number", "description": "Percentage or flat BDT discount" },
+        "minOrderAmount": { "type": "number", "description": "Minimum subtotal required" },
+        "active": { "type": "boolean", "description": "Whether coupon is active" },
+        "expiryText": { "type": "string", "description": "Human readable expiry label" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "titleBn", "discountType", "discountValue", "minOrderAmount",
+        "active", "expiryText", "createdAt", "updatedAt"
+      ]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional banner displayed on the Amar Dokan home screen.",
+      "type": "object",
+      "properties": {
+        "titleBn": { "type": "string" },
+        "subtitleBn": { "type": "string" },
+        "badgeText": { "type": "string" },
+        "couponCode": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleBn", "subtitleBn", "badgeText", "couponCode",
+        "active", "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer grocery order with itemized receipt and delivery status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "phone": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "deliverySlot": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["CASH_ON_DELIVERY", "BKASH", "NAGAD"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PACKING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "orderNumber", "customerName", "customerEmail", "phone",
+        "deliveryAddress", "deliverySlot", "paymentMethod", "items",
+        "subtotal", "discount", "deliveryFee", "total", "couponCode",
+        "status", "note", "createdAt", "updatedAt"
+      ]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Persisted shopping cart line item for a customer.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "unit": { "type": "string" },
+        "price": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productId", "nameBn", "nameEn", "unit", "price", "quantity", "imageKey", "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User notification for Amar Dokan orders and promotions.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["ORDER", "PROMO", "SYSTEM"] },
+        "orderId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "type", "orderId", "read", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Amar Dokan admin UID record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered Amar Dokan customer profile created upon Phone OTP or Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "authProvider": { "type": "string", "enum": ["PHONE", "GOOGLE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneNumber", "displayName", "email", "authProvider", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/store_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/StoreProfile" },
+      "description": "Store profile and delivery settings for Amar Dokan."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store product catalog and inventory."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons managed by admin."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Home promotional banners."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders scoped by userId or accessible by admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document isolated by UID."
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Customer persistent shopping cart items."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Per-user order and promotional notifications."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin authorization registry."
+    }
+  }
+}
