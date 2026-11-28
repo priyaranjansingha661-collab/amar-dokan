@@ -78,6 +78,7 @@ import com.example.ui.state.AmarDokanViewModel
 import com.example.ui.state.UiState
 import com.example.ui.theme.AmarDokanTheme
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.delay
@@ -119,6 +120,28 @@ fun AmarDokanRoot() {
     LaunchedEffect(Unit) {
         delay(1200L)
         showSplash = false
+    }
+
+    val firebaseReady = remember(context) {
+        FirebaseApp.getApps(context).isNotEmpty() || FirebaseApp.initializeApp(context) != null
+    }
+
+    if (!firebaseReady) {
+        AmarDokanTheme(darkTheme = userSettings.darkMode) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Firebase কনফিগারেশন (app/google-services.json) ছাড়া এই APK তৈরি হয়েছে। অনুগ্রহ করে app/google-services.json যোগ করে নতুন APK বিল্ড করুন।",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+        return
     }
 
     var pendingPhoneName by remember { mutableStateOf("") }
